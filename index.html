@@ -320,10 +320,23 @@ table.fee-table tbody tr:last-child td { border-bottom: 0; }
   text-align: center; font-weight: 800; font-size: 11.5px; line-height: 1.4; letter-spacing: -.01em; white-space: pre-line;
 }
 .prog .body { flex: 1; min-width: 0; }
-.prog .name { font-weight: 800; line-height: 1.45; font-size: 14.5px; color: var(--ink); }
+.prog .name { font-weight: 800; line-height: 1.45; font-size: 14.5px; color: var(--ink); text-wrap: balance; }
 .prog .detail { color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.5; }
 .prog .fee-tag { flex: none; font-weight: 800; white-space: nowrap; line-height: 1.45; padding-top: 1px; font-size: 13px; color: var(--accent-deep); }
-@media (max-width: 420px) { .prog { gap: 8px; } .prog .when { width: 66px; font-size: 11px; } .prog .fee-tag { font-size: 12px; } }
+@media (max-width: 420px) {
+  .prog { gap: 4px; }
+  .prog .when { width: 52px; padding: 5px 2px; border-radius: 10px; font-size: 10.5px; }
+  .prog .name { font-size: 12.5px; letter-spacing: -.03em; }
+  .prog .detail { font-size: 12px; letter-spacing: -.02em; }
+  .prog .fee-tag { font-size: 11px; letter-spacing: -.03em; }
+}
+@media (max-width: 340px) {
+  .prog { gap: 3px; }
+  .prog .when { width: 46px; padding: 4px 2px; font-size: 10px; }
+  .prog .name { font-size: 12px; }
+  .prog .detail { font-size: 11px; }
+  .prog .fee-tag { font-size: 10.5px; }
+}
 
 /* faq */
 .faq-list { display: block; }
@@ -396,6 +409,8 @@ table.fee-table tbody tr:last-child td { border-bottom: 0; }
 
 footer.site { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.8; }
 footer.site a { color: var(--accent); font-weight: 800; text-decoration: none; padding: 6px 4px; }
+.foot-note { max-width: 340px; margin: 0 auto 12px; color: var(--muted); font-size: 11.5px; line-height: 1.6; letter-spacing: -.01em; word-break: keep-all; text-wrap: balance; }
+footer.site .foot-note a { padding: 0 1px; border-radius: 4px; }
 .maker-btn { display: inline-flex; align-items: center; gap: 5px; margin: 4px auto 2px; padding: 5px 13px; min-height: 32px; border: 1px solid transparent; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.4; cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
 .maker-btn:hover { border-color: var(--accent); }
 .maker-btn:active { transform: scale(.97); }
@@ -468,6 +483,7 @@ footer.site a { color: var(--accent); font-weight: 800; text-decoration: none; p
   <div id="content"></div>
 
   <footer class="site">
+    <p class="foot-note">이 앱의 안내는 기한이 지났거나 실제와 다른 정보가 있을 수 있습니다.<br>정확한 최신 정보는 관리사무소(<a href="tel:0323308112">032-330-8112</a>)로 문의해 주세요.</p>
     <button type="button" class="maker-btn" data-action="maker-open" aria-haspopup="dialog"><span class="maker-dot" aria-hidden="true"></span>부평신일해피트리더루츠 입주자대표회의</button>
   </footer>
 </main>
