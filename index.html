@@ -300,11 +300,16 @@ ol.steps li::before {
 }
 ol.steps li > div > b { display: block; line-height: 1.45; margin-bottom: 2px; font-size: 15px; }
 ol.steps li > div > span { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.58; }
-/* 나열형 카드: 숫자 대신 글머리 점(•) — 원형 자리·간격은 번호 카드와 동일 */
+/* 나열형 카드: 숫자 대신 체크 아이콘 — 원형 자리·간격은 번호 카드와 동일 */
 ol.steps.bullets li { counter-increment: none; }
 ol.steps.bullets li::before {
-  content: "•"; font-size: 17px; font-weight: 700;
-  background: var(--accent-soft); color: var(--accent-deep);
+  content: "";
+  background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230D3B26' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6.5 9.5 17 4 11.5'/%3E%3C/svg%3E") center / 15px 15px no-repeat;
+}
+@media (prefers-color-scheme: dark) {
+  ol.steps.bullets li::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A9EBCB' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6.5 9.5 17 4 11.5'/%3E%3C/svg%3E");
+  }
 }
 
 /* parking fees */
