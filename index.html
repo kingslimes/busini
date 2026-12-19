@@ -247,7 +247,8 @@ section.cat > .desc { margin: 0 2px 14px; color: var(--muted); font-size: 13.5px
   padding: 20px; margin-bottom: 12px; box-shadow: var(--shadow); scroll-margin-top: 76px;
 }
 @media (max-width: 480px) { .card { padding: 18px 16px; } }
-.card.flash { animation: cardFlash 1.6s ease; }
+.card.flash, .faq-item.flash { animation: cardFlash 1.6s ease; }
+.faq-item { scroll-margin-top: 76px; }
 @keyframes cardFlash {
   0% { box-shadow: 0 0 0 0 rgba(18,110,69,.38); }
   30% { box-shadow: 0 0 0 5px rgba(18,110,69,.18); }
@@ -1092,13 +1093,54 @@ function submitFeedback(){
       .catch(function(){ finish(false); });
   }catch(e){ finish(false); }
 }
+function searchResultTitle(el){
+  var h=el.querySelector("h3");
+  if(h) return h.innerText.toLowerCase();
+  if(el.classList && el.classList.contains("faq-item")){
+    var b=el.querySelector("button");
+    return (b ? b.innerText : el.innerText).toLowerCase();
+  }
+  return "";
+}
+function scrollToSearchResult(){
+  var nav=document.getElementById("tabs-nav");
+  var content=document.getElementById("content");
+  var items=content ? content.querySelectorAll(".card, .faq-item") : [];
+  var first=items.length ? items[0] : null;
+  var target=null;
+  var terms=state.query.toLowerCase().split(/\s+/).filter(Boolean);
+  for(var i=0;i<items.length;i++){
+    var title=searchResultTitle(items[i]);
+    if(title && terms.length && terms.every(function(t){ return title.indexOf(t)>-1; })){ target=items[i]; break; }
+  }
+  if(!target) target=first;
+  if(target){
+    var offset=(nav ? nav.offsetHeight : 0)+12;
+    var y=target.getBoundingClientRect().top+(window.pageYOffset || document.documentElement.scrollTop || 0)-offset;
+    window.scrollTo({ top: Math.max(0, Math.round(y)), behavior:"smooth" });
+    target.classList.remove("flash");
+    void target.offsetWidth;
+    target.classList.add("flash");
+    setTimeout(function(){ target.classList.remove("flash"); }, 1700);
+    return;
+  }
+  var status=document.getElementById("search-status");
+  if(status && !status.hidden){
+    var sy=status.getBoundingClientRect().top+(window.pageYOffset || document.documentElement.scrollTop || 0)-((nav ? nav.offsetHeight : 0)+12);
+    window.scrollTo({ top: Math.max(0, Math.round(sy)), behavior:"smooth" });
+  } else if(nav && nav.scrollIntoView){
+    nav.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+}
 function runSearch(raw){
   state.query=String(raw).trim();
   searchInput.value=state.query;
   syncClearBtn();
   render();
-  var nav=document.getElementById("tabs-nav");
-  if(nav && nav.scrollIntoView) nav.scrollIntoView({ behavior:"smooth", block:"start" });
+  if(!state.query) return;
+  requestAnimationFrame(function(){
+    setTimeout(scrollToSearchResult, 50);
+  });
 }
 function clearSearch(){
   searchInput.value="";
@@ -1130,6 +1172,7 @@ searchInput.addEventListener("search", syncClearBtn);
 searchClear.addEventListener("click", function(){ clearSearch(); searchInput.focus(); });
 document.getElementById("search-form").addEventListener("submit",function(e){
   e.preventDefault();
+  searchInput.blur();
   runSearch(searchInput.value);
 });
 document.getElementById("tabs").addEventListener("click",function(e){
