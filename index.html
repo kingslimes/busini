@@ -973,7 +973,7 @@ function catTile(icon, name, badge, tab, wide){
     +'<span class="cat-chev" aria-hidden="true">›</span></button>';
 }
 function homeHtml(){
-  var planDesc=planGroupsLabel()+" "+PLANS.length+"타입";
+  var planDesc=planGroupsLabel()+" "+PLANS.length+"개 타입";
   var quick=
     quickCard("🚗","주차 규정","등록 · 방문차량 · 요금","parking","visitor-parking")
     +quickCard("📐","평형 도면",planDesc,"floorplan")
@@ -981,7 +981,7 @@ function homeHtml(){
     +quickCard("🚭","금연 · 층간소음","금연 · 층간소음 안내","life");
   var tiles=
     catTile("🔑",CATEGORY_LABELS.movein,countBy("movein")+"건","movein")
-    +catTile("📐",CATEGORY_LABELS.floorplan,PLANS.length+"타입","floorplan")
+    +catTile("📐",CATEGORY_LABELS.floorplan,PLANS.length+"개 타입","floorplan")
     +catTile("🏢",CATEGORY_LABELS.about,countBy("about")+"건","about")
     +catTile("🚗","주차·전기차",countBy("parking")+"건","parking")
     +catTile("🏊",CATEGORY_LABELS.community,countBy("community")+"건","community")
