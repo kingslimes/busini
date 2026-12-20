@@ -86,7 +86,7 @@ button { min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transpa
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 a { color: inherit; }
 .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px calc(72px + env(safe-area-inset-bottom, 0px)); }
-p, li, .desc, .detail, .sub-h, .faq-a, .note, .warn, .callout p, .callout .big, .steps li > div > b, .steps li > div > span, .cl-txt > b, .cl-txt > span, .prog .name, .prog .detail, .prog .fee-tag, .prog .when, .faq-item > button, .bento-title, .bento-desc, .cat-name, .cert-figure figcaption, .fee .label, .fee .per, table.fee-table th, table.fee-table td { text-wrap: pretty; }
+p, li, .desc, .detail, .sub-h, .faq-a, .note, .warn, .callout p, .steps li > div > b, .steps li > div > span, .cl-txt > b, .cl-txt > span, .prog .name, .prog .detail, .prog .fee-tag, .prog .when, .faq-item > button, .bento-title, .bento-desc, .cat-name, .cert-figure figcaption, .fee .label, .fee .per, table.fee-table th, table.fee-table td { text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
 ul.plain { margin: 0 0 10px; padding-left: 18px; }
 ul.plain li { margin: 4px 0; font-size: 13.5px; line-height: 1.58; color: var(--muted); }
@@ -273,10 +273,10 @@ section.cat > .desc { margin: 0 2px 14px; color: var(--muted); font-size: 13.5px
 .inline-link { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; padding: 2px 0; white-space: nowrap; }
 .apt-name { white-space: nowrap; }
 
-/* modern callouts */
+/* note / warn callouts — soft fill only, no curved left border */
 .callout {
-  display: flex; align-items: flex-start; gap: 10px; margin: 0 0 10px; padding: 13px 14px 13px 16px;
-  border-radius: 14px; border-left: 3px solid var(--accent); background: var(--accent-soft);
+  display: flex; align-items: flex-start; gap: 10px; margin: 0 0 10px; padding: 13px 14px;
+  border-radius: 14px; background: var(--accent-soft);
 }
 .callout .callout-ico {
   flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 8px;
@@ -284,16 +284,20 @@ section.cat > .desc { margin: 0 2px 14px; color: var(--muted); font-size: 13.5px
   font-size: 12px; font-weight: 800; line-height: 1;
 }
 .callout .callout-body { flex: 1; min-width: 0; }
-.callout .big { font-size: 22px; font-weight: 800; line-height: 1.3; letter-spacing: -.02em; color: var(--accent-deep); word-break: keep-all; }
 .callout p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.62; }
 .callout p:first-child { margin-top: 0; }
-.callout.highlight p { color: var(--ink2); }
-.callout.warn { border-left-color: var(--red); background: var(--red-soft); }
+.callout.warn { background: var(--red-soft); }
 .callout.warn .callout-ico { color: var(--red); }
 .callout.warn p { color: var(--ink); }
-.callout.note { border-left-color: var(--amber); background: var(--amber-soft); }
+.callout.note { background: var(--amber-soft); }
 .callout.note .callout-ico { color: var(--amber); }
 .callout.note p { color: var(--ink2); }
+/* @ 강조 행: 다른 카드의 체크 항목(ol.steps.bullets li)과 같은 모양 — 배경 박스·왼쪽 테두리 없음 */
+.card > ol.steps.hl-list { margin: 0 0 10px; }
+.card > ol.steps.hl-list:last-child { margin-bottom: 0; }
+.card > ol.steps.hl-list + ol.steps { margin-top: -10px; }
+.card > ol.steps.hl-list li { padding-top: 11px; }
+.card > ol.steps.hl-list:first-child li { padding-top: 0; }
 
 /* steps */
 ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
@@ -629,7 +633,7 @@ var CHIPS = [
   { label:"방문차량 무료 시간", q:"방문차량" }, { label:"차 2대 주차료", q:"주차료" },
   { label:"노크타운 가입", q:"노크타운" }, { label:"필라테스 시간표", q:"필라테스" },
   { label:"층간소음 시간", q:"층간소음" }, { label:"관리비 납부기한", q:"관리비" },
-  { label:"폐가전 버리기", q:"폐가전" }
+  { label:"폐가전 버리기", q:"폐가전" }, { label:"이사 전·후 해야 할 일", q:"이사 전·후 해야 할 일" }
 ];
 var CATEGORY_LABELS = { movein:"입주·출입", floorplan:"평형별 도면", about:"단지 소개", parking:"주차", community:"커뮤니티", life:"생활 규정", maintenance:"세대관리·교체", faq:"자주 묻는 질문" };
 var CATEGORY_DESC = {
@@ -676,25 +680,37 @@ function rich(text){
   }).join("");
 }
 function calloutHtml(kind, inner, extra){
-  var ico = kind==="highlight" ? "✓" : (kind==="warn" ? "!" : "i");
+  var ico = (kind==="warn" ? "!" : "i");
   return '<div class="callout '+kind+'"'+(extra?' style="'+extra+'"':"")+'><span class="callout-ico" aria-hidden="true">'+ico+'</span><div class="callout-body">'+inner+"</div></div>";
 }
 function bodyHtml(body){
   return String(body).split(/\n{2,}/).filter(function(b){return b.trim();}).map(function(block){
     var lines = block.split("\n").filter(function(l){return l.trim();});
-    var html = "", bullets = [];
-    function flush(){ if(bullets.length){ html += '<ul class="plain">'+bullets.map(function(b){return "<li>"+rich(b)+"</li>";}).join("")+"</ul>"; bullets=[]; } }
+    var html = "", bullets = [], highlights = [];
+    function flushBullets(){ if(bullets.length){ html += '<ul class="plain">'+bullets.map(function(b){return "<li>"+rich(b)+"</li>";}).join("")+"</ul>"; bullets=[]; } }
+    function flushHighlights(){
+      if(highlights.length){
+        html += '<ol class="steps bullets hl-list">'+highlights.map(function(h){
+          return '<li><div><b>'+esc(h.title)+"</b>"+(h.desc?'<span>'+rich(h.desc)+"</span>":"")+"</div></li>";
+        }).join("")+"</ol>";
+        highlights=[];
+      }
+    }
+    function flush(){ flushBullets(); flushHighlights(); }
     lines.forEach(function(line){
       var t = line.trim();
-      if(t.indexOf("- ")===0){ bullets.push(t.slice(2)); return; }
-      flush();
-      if(/^\*\*[^*]+\*\*$/.test(t)){ html += '<p class="sub-h">'+rich(t)+"</p>"; return; }
+      if(t.indexOf("- ")===0){ flushHighlights(); bullets.push(t.slice(2)); return; }
+      flushBullets();
       if(t.indexOf("@ ")===0){
         var rest=t.slice(2), sep=rest.indexOf("|");
         var big=sep===-1?rest.trim():rest.slice(0,sep).trim();
         var desc=sep===-1?"":rest.slice(sep+1).trim();
-        html += calloutHtml("highlight", '<div class="big">'+esc(big)+"</div>"+(desc?"<p>"+rich(desc)+"</p>":""));
-      } else if(t.indexOf("* ")===0){
+        highlights.push({title:big, desc:desc});
+        return;
+      }
+      flushHighlights();
+      if(/^\*\*[^*]+\*\*$/.test(t)){ html += '<p class="sub-h">'+rich(t)+"</p>"; return; }
+      if(t.indexOf("* ")===0){
         html += calloutHtml("note", "<p>"+rich(t.slice(2))+"</p>");
       } else if(t.indexOf("! ")===0){
         html += calloutHtml("warn", "<p>"+rich(t.slice(2))+"</p>");
