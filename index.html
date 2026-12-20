@@ -35,6 +35,7 @@
   --accent-deep: #0D3B26;
   --accent-soft: #E7F5EE;
   --on-accent: #FFFFFF;
+  --brand: #147A50;
   --amber: #B45309; --amber-soft: #FEF3E2;
   --red: #C0392B; --red-soft: #FDEEEC;
   --shadow: 0 2px 14px rgba(15,23,42,.04);
@@ -63,6 +64,7 @@
     --accent-deep: #A9EBCB;
     --accent-soft: rgba(79,195,138,.14);
     --on-accent: #052015;
+    --brand: #6EE7B7;
     --amber: #F0B35E; --amber-soft: rgba(240,179,94,.14);
     --red: #F58B83; --red-soft: rgba(245,139,131,.14);
     --shadow: 0 2px 14px rgba(0,0,0,.28);
@@ -103,6 +105,10 @@ ul.plain li::marker { color: var(--accent); }
 }
 .head-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
 .apt-title { margin: 0; font-size: clamp(21px, 5.6vw, 27px); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; color: var(--ink); }
+.apt-title .brand-pt { color: var(--brand); }
+.split-il { position: relative; display: inline-block; }
+.split-il .il-base { display: inline; }
+.split-il .il-top { position: absolute; left: 0; top: 0; display: block; color: var(--brand); clip-path: inset(0 0 48% 0); -webkit-clip-path: inset(0 0 48% 0); pointer-events: none; -webkit-user-select: none; user-select: none; }
 .tagline { margin: 4px 0 0; font-size: 14.5px; font-weight: 600; color: var(--ink2); letter-spacing: -.01em; line-height: 1.45; }
 .head-addr { display: flex; align-items: center; gap: 4px; margin: 8px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.4; }
 .head-addr span[aria-hidden] { font-size: 12px; }
@@ -495,8 +501,8 @@ footer.site .foot-note a { padding: 0 1px; border-radius: 4px; }
   <header class="app-head">
     <div class="head-top">
       <div class="head-text">
-        <p class="head-badge"><span class="dot" aria-hidden="true"></span>부신이 · 입주 생활 안내</p>
-        <h1 class="apt-title">부평신일해피트리더루츠</h1>
+        <p class="head-badge"><span class="dot" aria-hidden="true"></span>입주 생활 안내</p>
+        <h1 class="apt-title" aria-label="부평신일해피트리더루츠"><span class="brand-pt">부</span>평<span class="brand-pt">신</span><span class="split-il"><span class="il-base">일</span><span class="il-top" aria-hidden="true">일</span></span>해피트리더루츠</h1>
         <p class="tagline">입주 첫날부터, 우리 집 생활 안내서</p>
         <p class="head-addr"><span aria-hidden="true">📍</span> 인천광역시 부평구 산곡로 31</p>
       </div>
