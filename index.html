@@ -667,9 +667,13 @@ footer.site .foot-note a { padding: 0 1px; border-radius: 4px; }
 @keyframes maker-pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 /* feedback (비공개 의견·추가 요청) */
-.feedback-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; max-width: 340px; min-height: 46px; margin: 0 auto 8px; padding: 8px 16px; border: 1px solid var(--line2); border-radius: 14px; background: var(--surface); color: var(--accent-deep); font: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.4; cursor: pointer; box-shadow: var(--shadow); transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+.feedback-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; max-width: 340px; min-height: 46px; margin: 0 auto 8px; padding: 8px 16px; border: 1px solid var(--line2); border-radius: 14px; background: var(--surface); color: var(--accent-deep); font: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.4; cursor: pointer; box-shadow: var(--shadow); transition: border-color .15s ease, background .15s ease, transform .15s ease; }
 .feedback-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 .feedback-btn:active { transform: scale(.98); }
+/* 의견함 개수 숫자 배지 (count > 0일 때만 표시, 99 초과는 99+) */
+.feedback-badge { position: absolute; top: -7px; right: -6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #D92D20; color: #FFFFFF; font-size: 11px; font-weight: 800; line-height: 20px; letter-spacing: 0; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--surface), 0 2px 6px rgba(6,14,12,.22); pointer-events: none; }
+.feedback-badge[hidden] { display: none; }
+@media (prefers-color-scheme: dark) { .feedback-badge { background: #E5484D; box-shadow: 0 0 0 2px var(--surface), 0 2px 6px rgba(0,0,0,.45); } }
 .fb-overlay { position: fixed; inset: 0; z-index: 130; display: flex; align-items: flex-end; justify-content: center; padding: 24px 16px max(20px, env(safe-area-inset-bottom, 0px)); background: rgba(6,14,12,.58); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: maker-fade .18s ease-out; }
 @media (min-height: 640px) { .fb-overlay { align-items: center; } }
 .fb-modal { position: relative; width: 100%; max-width: 380px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 20px 18px 16px; border: 1px solid var(--line2); border-radius: 22px; background: var(--surface); color: var(--ink); text-align: left; box-shadow: 0 24px 64px rgba(6,14,12,.32); animation: maker-pop .24s cubic-bezier(.2,.9,.3,1.15); }
@@ -769,7 +773,7 @@ footer.site .foot-note a { padding: 0 1px; border-radius: 4px; }
 
   <footer class="site">
     <p class="foot-note">이 앱의 안내는 기한이 지났거나 실제와 다른 정보가 있을 수 있습니다.<br>정확한 최신 정보는 관리사무소(<a href="tel:0323308112">032-330-8112</a>)로 문의해 주세요.</p>
-    <button type="button" class="feedback-btn" data-action="feedback-open" aria-haspopup="dialog">💬 의견과 응원 보내기</button>
+    <button type="button" class="feedback-btn" data-action="feedback-open" aria-haspopup="dialog">💬 의견과 응원 보내기<span class="feedback-badge" id="feedback-badge" aria-hidden="true" hidden></span></button>
     <button type="button" class="maker-btn" data-action="maker-open" aria-haspopup="dialog"><span class="maker-dot" aria-hidden="true"></span>부평신일해피트리더루츠 입주자대표회의</button>
     <p class="foot-since">Since 2026. 12. 18.</p>
   </footer>
@@ -832,6 +836,7 @@ var FEEDBACK_KINDS = ["추가·수정 요청", "정보 오류 제보", "응원 �
 var FEEDBACK_MAX_CONTENT = 1000;
 var FEEDBACK_MAX_NICK = 50;
 var feedbackState = { kind: FEEDBACK_KINDS[0], sending: false, error: "" };
+var feedbackBadgeState = { count: 0, reqSeq: 0 };
 var LIKE_STORAGE_KEY = "busini_liked";
 var LIKE_COUNT_KEY = "busini_likes_count";
 var likeState = { count:0, liked:false, sending:false };
@@ -1479,6 +1484,10 @@ function submitFeedback(){
       feedbackState.sending=false;
       state.feedbackOpen=false;
       renderFeedback();
+      /* 등록 성공 즉시 배지 +1 (진행 중이던 개수 조회 응답이 덮어쓰지 않도록 reqSeq 증가) */
+      feedbackBadgeState.reqSeq++;
+      feedbackBadgeState.count=(Number(feedbackBadgeState.count)||0)+1;
+      feedbackBadgeRender();
       showToast("소중한 의견 감사합니다! 확인 후 반영할게요.");
     } else {
       fail();
@@ -1492,6 +1501,49 @@ function submitFeedback(){
     })
       .then(function(res){ if(!res.ok) throw new Error("http "+res.status); return res.json(); })
       .then(function(data){ finish(!!(data && data.ok)); })
+      .catch(function(){ finish(false); });
+  }catch(e){ finish(false); }
+}
+/* 의견함 숫자 배지: 개수(count)만 조회해 count>0일 때만 배지를 표시한다.
+   실패·네트워크 오류 시에는 아무 표시도 하지 않고 조용히 숨김 유지 */
+function feedbackBadgeRender(){
+  var btn=document.querySelector(".feedback-btn");
+  var badge=document.getElementById("feedback-badge");
+  if(!badge) return;
+  var n=Number(feedbackBadgeState.count);
+  if(!isFinite(n) || n<=0){
+    feedbackBadgeState.count=0;
+    badge.hidden=true;
+    badge.textContent="";
+    if(btn) btn.removeAttribute("aria-label");
+    return;
+  }
+  n=Math.floor(n);
+  feedbackBadgeState.count=n;
+  badge.textContent=n>99 ? "99+" : String(n);
+  badge.hidden=false;
+  if(btn) btn.setAttribute("aria-label", "의견과 응원 보내기, 의견 "+n+"건");
+}
+function feedbackCountFetch(){
+  if(!FEEDBACK_API_URL) return;
+  var seq=++feedbackBadgeState.reqSeq;
+  var done=false;
+  var timer=setTimeout(function(){ finish(false); }, 9000);
+  function finish(ok, data){
+    if(done) return; done=true; clearTimeout(timer);
+    if(seq!==feedbackBadgeState.reqSeq) return;
+    if(ok && data && data.ok && data.count!=null){
+      var n=Number(data.count);
+      if(isFinite(n) && n>=0){
+        feedbackBadgeState.count=Math.floor(n);
+        feedbackBadgeRender();
+      }
+    }
+  }
+  try{
+    fetch(FEEDBACK_API_URL+"?action=feedbackCount&t="+Date.now(), { method:"GET", mode:"cors", redirect:"follow", cache:"no-store" })
+      .then(function(res){ if(!res.ok) throw new Error("http "+res.status); return res.json(); })
+      .then(function(data){ finish(true, data); })
       .catch(function(){ finish(false); });
   }catch(e){ finish(false); }
 }
@@ -1770,6 +1822,7 @@ state.checklistDone=clLoadChecklist();
 render();
 initLikeButton();
 initVisitorCount();
+feedbackCountFetch();
 
 /* 부·신·이 1회 빛 흐름 + `이` 위 별빛 1개 (페이지 로드 시 약 0.9초, 1회만)
    머리글 마스코트(#mascot-replay)를 누르면 같은 효과를 한 번 다시 재생 */
